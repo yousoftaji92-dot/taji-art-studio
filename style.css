@@ -1,193 +1,296 @@
-body {
+/* 
+   TAJI ART STUDIO - Final Professional CSS
+   Theme: Dark Neon & RGB Effects
+*/
+
+:root {
+    --bg-color: #121212;
+    --card-bg: #1e1e1e;
+    --accent-color: #00d4ff; /* آبی نئونی اصلی */
+    --text-color: #ffffff;
+    --text-secondary: #b3b3b3;
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* {
     margin: 0;
     padding: 0;
-    font-family: Tahoma, sans-serif;
-    background-color: #121212;
-    color: white;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow-x: hidden;
+    direction: rtl;
+}
+
+/* --- Header & Typography --- */
+header {
+    padding: 60px 20px;
     text-align: center;
 }
 
-header {
-    padding: 40px 20px;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 3rem;
-    letter-spacing: 5px;
-    color: #00d4ff;
+h1 {
+    font-size: 3.2rem;
+    color: var(--accent-color);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+    margin-bottom: 15px;
 }
 
 header p {
-    color: #aaa;
-    margin-top: 10px;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 40px;
 }
 
-.auth-buttons {
-    margin-top: 20px;
+/* --- Search Bar --- */
+.search-container {
+    max-width: 500px;
+    margin: 0 auto 30px auto;
 }
 
-.auth-buttons button {
-    padding: 10px 25px;
-    margin: 0 10px;
-    border-radius: 25px;
+.search-input {
+    width: 100%;
+    padding: 14px 25px;
+    border-radius: 30px;
+    border: 1px solid #333;
+    background: #1a1a1a;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.search-input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+}
+
+/* --- Auth Forms (Login/Register) --- */
+.auth-forms {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.form-box {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid #333;
+    width: 100%;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+}
+
+.form-box h3 {
+    color: var(--accent-color);
+    margin-bottom: 5px;
+}
+
+.form-box input {
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #121212;
+    color: white;
+    outline: none;
+    transition: var(--transition);
+}
+
+.form-box input:focus {
+    border-color: var(--accent-color);
+}
+
+.btn-neon {
+    background: var(--accent-color);
+    color: #121212;
     border: none;
+    padding: 10px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: bold;
-    transition: 0.3s;
+    transition: var(--transition);
 }
 
-.auth-buttons button:hover {
-    transform: scale(1.1);
+.btn-neon:hover {
+    box-shadow: 0 0 15px var(--accent-color);
 }
 
-.signup-btn {
-    background-color: #00d4ff;
-    color: #121212;
-}
-
-.divider {
-    height: 2px;
-    background: linear-gradient(to right, transparent, #333, transparent);
-    margin: 30px auto;
-    width: 80%;
-}
-
-.gallery-container {
+/* --- Gallery Grid --- */
+#gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
-    padding: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+    padding: 40px;
     max-width: 1400px;
     margin: 0 auto;
 }
 
-.gallery-item {
-    position: relative;
+/* --- Card Design --- */
+.card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: var(--transition);
+    cursor: pointer;
+    border: 1px solid #222;
 }
 
-.gallery-item img {
+.card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent-color);
+    box-shadow: 0 10px 25px rgba(0, 212, 255, 0.15);
+}
+
+.card-img-container {
     width: 100%;
-    height: 350px;
-    object-fit: cover;
-    border-radius: 10px;
-    transition: 0.4s ease;
-    display: block;
+    height: 240px;
+    overflow: hidden;
 }
 
-.gallery-item img:hover {
-    transform: scale(1.05);
-    filter: brightness(1.2);
-}
-
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    inset: 0;
+.card-img-container img {
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.85);
-    justify-content: center;
-    align-items: center;
+    object-fit: cover;
+    transition: var(--transition);
 }
 
-.modal-content {
-    background-color: #1e1e1e;
-    padding: 40px;
-    border-radius: 20px;
-    width: min(350px, calc(100% - 80px));
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    border: 1px solid #333;
+.card:hover img {
+    transform: scale(1.05);
 }
 
-.modal-content h2 {
-    margin-bottom: 20px;
-    color: #00d4ff;
-}
-
-.modal-content input {
-    width: 100%;
-    padding: 12px;
-    margin-bottom: 15px;
-    border-radius: 8px;
-    border: 1px solid #333;
-    background-color: #2a2a2a;
-    color: white;
-    box-sizing: border-box;
-}
-
-.modal-content button {
-    width: 100%;
-    padding: 12px;
-    border-radius: 8px;
-    border: none;
-    background: linear-gradient(45deg, #00d4ff, #007bff);
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.modal-content .close-btn {
-    background: transparent;
-    color: #777;
-    margin-top: 15px;
-    font-size: 0.9rem;
-}
-
-.search-box {
-    margin: 20px auto;
-    max-width: 400px;
-}
-
-.search-box input {
-    width: 80%;
-    padding: 10px;
-    border-radius: 20px;
-    border: 1px solid #333;
-    background: #1e1e1e;
-    color: white;
+.card-info {
+    padding: 15px;
     text-align: center;
 }
 
-.user-info {
-    margin-top: 15px;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
+.card-info h3 {
+    font-size: 1rem;
+    color: var(--text-color);
 }
 
-.user-info span {
-    color: #00d4ff;
+/* --- Loading Spinner --- */
+.loading-container {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px;
+    color: var(--accent-color);
+}
+
+.spinner {
+    width: 45px;
+    height: 45px;
+    border: 4px solid rgba(0, 212, 255, 0.1);
+    border-top: 4px solid var(--accent-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px auto;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* --- Music Player & RGB Effect --- */
+.music-control {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 212, 255, 0.5);
+    z-index: 1000;
+    transition: var(--transition);
+    border: 2px solid transparent;
+}
+
+.music-control:hover {
+    transform: scale(1.1);
+}
+
+.play-btn {
+    color: #121212;
+    font-size: 1.5rem;
     font-weight: bold;
 }
 
-.user-info button {
-    background: none;
-    border: none;
-    color: white;
-    cursor: pointer;
-    font-size: 1.1rem;
+/* انیمیشن RGB برای دکمه موزیک هنگام پخش */
+@keyframes rgb-glow {
+    0% { box-shadow: 0 0 25px #ff0000; border-color: #ff0000; }
+    33% { box-shadow: 0 0 25px #00ff00; border-color: #00ff00; }
+    66% { box-shadow: 0 0 25px #0000ff; border-color: #0000ff; }
+    100% { box-shadow: 0 0 25px #ff0000; border-color: #ff0000; }
 }
 
-.user-info button:hover {
-    color: #00d4ff;
+.music-playing-rgb {
+    animation: rgb-glow 2s linear infinite !important;
 }
 
-.fav-btn {
+/* --- Lightbox --- */
+#lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.92);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    flex-direction: column;
+}
+
+#lightbox.active {
+    display: flex;
+}
+
+#lightbox-img {
+    max-width: 90%;
+    max-height: 80%;
+    border-radius: 10px;
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.3);
+}
+
+#lightbox-title {
+    margin-top: 15px;
+    font-size: 1.3rem;
+    color: var(--accent-color);
+}
+
+#close-lightbox {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    background: rgba(0, 0, 0, 0.5);
-    border: none;
+    top: 25px;
+    right: 35px;
+    font-size: 40px;
     color: white;
-    padding: 8px;
-    border-radius: 50%;
     cursor: pointer;
-    z-index: 5;
+    transition: var(--transition);
 }
 
-.fav-btn.active {
-    color: #ff4b2b;
+#close-lightbox:hover {
+    color: var(--accent-color);
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    h1 { font-size: 2.2rem; letter-spacing: 2px; }
+    #gallery { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); padding: 15px; gap: 15px; }
+    .card-img-container { height: 170px; }
 }

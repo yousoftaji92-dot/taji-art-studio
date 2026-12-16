@@ -4,71 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TAJI ART STUDIO</title>
-    <!-- کتابخانه AOS برای انیمیشن‌ها -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <!-- کتابخانه Lightbox برای بزرگنمایی -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
-    <!-- آیکون برای دکمه‌ها -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- لینک به فایل CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header data-aos="fade-down" data-aos-duration="1000">
+    <header>
         <h1>TAJI ART STUDIO</h1>
-        <p>مرجع تصاویر و طرح‌های خلاقانه بصری</p>
-
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="جستجو در گالری..." onkeyup="searchGallery()">
+        <p>گالری تصاویر اختصاصی</p>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="جستجوی عکس...">
         </div>
 
-        <div class="auth-buttons" id="authButtons">
-            <button onclick="openLogin()">ورود</button>
-            <button onclick="openSignup()" class="signup-btn">ثبت‌نام</button>
+        <!-- بخش فرم‌ها که از دست رفته بود -->
+        <div class="auth-forms">
+            <div id="loginForm" class="form-box">
+                <h3>ورود</h3>
+                <input type="text" placeholder="نام کاربری">
+                <input type="password" placeholder="رمز عبور">
+                <button class="btn-neon">ورود</button>
+            </div>
         </div>
-
-        <div class="user-info" id="userProfile">
-            <span id="userNameDisplay"></span>
-            <button onclick="showFavorites()" title="علاقه‌مندی‌ها"><i class="fas fa-heart"></i></button>
-            <button onclick="handleLogout()" title="خروج"><i class="fas fa-sign-out-alt"></i></button>
-        </div>
-
-        <div class="divider"></div>
     </header>
 
-    <main class="gallery-container" id="gallery">
-        <!-- عکس‌ها توسط جاوااسکریپت ساخته می‌شوند -->
-    </main>
+    <main id="gallery"></main>
 
-    <!-- مودال ورود -->
-    <div id="loginModal" class="modal">
-        <div class="modal-content">
-            <h2>ورود به سایت</h2>
-            <input type="text" id="loginUser" placeholder="نام کاربری">
-            <input type="password" id="loginPass" placeholder="رمز عبور">
-            <button onclick="handleLogin()">ورود</button>
-            <button class="close-btn" onclick="closeModal()">بستن</button>
-        </div>
+    <div id="lightbox">
+        <span id="close-lightbox">&times;</span>
+        <img id="lightbox-img" src="">
+        <div id="lightbox-title"></div>
     </div>
 
-    <!-- مودال ثبت‌نام -->
-    <div id="signupModal" class="modal">
-        <div class="modal-content">
-            <h2>ثبت‌نام جدید</h2>
-            <input type="text" id="regUser" placeholder="نام کاربری">
-            <input type="email" id="regEmail" placeholder="ایمیل">
-            <input type="password" id="regPass" placeholder="رمز عبور">
-            <button onclick="handleSignup()">ثبت‌نام</button>
-            <button class="close-btn" onclick="closeModal()">بستن</button>
-        </div>
+    <!-- دکمه موزیک با کلاس جدید برای RGB -->
+    <div class="music-control" id="musicBtn">
+        <span class="play-btn" id="playIcon">▶</span>
     </div>
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
 
-    <!-- اسکریپت‌های مورد نیاز -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <!-- لینک به فایل JS اصلی -->
     <script src="script.js"></script>
 </body>
 </html>

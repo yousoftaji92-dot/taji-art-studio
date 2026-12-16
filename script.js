@@ -1,187 +1,101 @@
-// این فهرست فعلاً نمونه است.
-// برای نمایش عکس پینترست باید آدرس مستقیم فایل عکس را در image بگذاری.
-// آدرس صفحه‌ی پین به‌تنهایی معمولاً آدرس عکس نیست.
-const pinterestPins = [
-    {
-        id: 1,
-        title: "طرح هنری اول",
-        image: "https://picsum.photos/id/101/400/600",
-        pinUrl: ""
-    },
-    {
-        id: 2,
-        title: "طرح هنری دوم",
-        image: "https://picsum.photos/id/102/400/600",
-        pinUrl: ""
-    }
-];
+/**
+ * TAJI ART STUDIO - Script Core
+ * Includes: Online Search, Music Controller (RGB), and Lightbox
+ */
 
-let currentUser = localStorage.getItem("loggedInUser");
-let favorites = JSON.parse(localStorage.getItem("userFavorites") || "[]");
+// ۱. انتخاب عناصر DOM
+const gallery = document.getElementById('gallery');
+const searchInput = document.getElementById('searchInput');
+const musicBtn = document.getElementById('musicBtn');
+const bgMusic = document.getElementById('bgMusic');
+const playIcon = document.getElementById('playIcon');
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxTitle = document.getElementById('lightbox-title');
+const closeLightbox = document.getElementById('close-lightbox');
 
-function updateUI() {
-    const authButtons = document.getElementById("authButtons");
-    const userProfile = document.getElementById("userProfile");
-    const userNameDisplay = document.getElementById("userNameDisplay");
+// ۲. تابع جستجوی آنلاین (از Unsplash/LoremFlickr)
+function searchOnlineImages(query) {
+    // نمایش حالت لودینگ
+    gallery.innerHTML = `
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <p>در حال جستجو برای "${query}"...</p>
+        </div>
+    `;
 
-    if (currentUser) {
-        authButtons.style.display = "none";
-        userProfile.style.display = "flex";
-        userNameDisplay.textContent = `سلام، ${currentUser}`;
-    } else {
-        authButtons.style.display = "flex";
-        userProfile.style.display = "none";
-    }
+    // ایجاد تاخیر برای نمایش بهتر انیمیشن لودینگ
+    setTimeout(() => {
+        gallery.innerHTML = '';
+        const searchTerm = query.trim() === '' ? 'art' : query.trim();
 
-    renderGallery();
-}
-
-function renderGallery(filter = "") {
-    const gallery = document.getElementById("gallery");
-    gallery.replaceChildren();
-
-    const query = filter.trim().toLowerCase();
-
-    const shownPins = pinterestPins.filter(pin =>
-        pin.title.toLowerCase().includes(query)
-    );
-
-    if (shownPins.length === 0) {
-        gallery.textContent = "تصویری پیدا نشد.";
-        return;
-    }
-
-    shownPins.forEach(pin => {
-        const item = document.createElement("div");
-        item.className = "gallery-item";
-        item.setAttribute("data-aos", "fade-up");
-
-        const favButton = document.createElement("button");
-        favButton.className = `fav-btn ${favorites.includes(pin.id) ? "active" : ""}`;
-        favButton.type = "button";
-        favButton.title = "علاقه‌مندی‌ها";
-        favButton.innerHTML = '<i class="fas fa-heart"></i>';
-        favButton.addEventListener("click", () => toggleFavorite(pin.id));
-
-        const link = document.createElement("a");
-        link.href = pin.image;
-        link.dataset.lightbox = "my-gallery";
-        link.dataset.title = pin.title;
-
-        const image = document.createElement("img");
-        image.src = pin.image;
-        image.alt = pin.title;
-        image.loading = "lazy";
-
-        link.appendChild(image);
-        item.append(favButton, link);
-        gallery.appendChild(item);
-    });
-
-    if (window.AOS) AOS.refresh();
-}
-
-function searchGallery() {
-    renderGallery(document.getElementById("searchInput").value);
-}
-
-function toggleFavorite(id) {
-    if (!currentUser) {
-        alert("لطفاً ابتدا وارد شوید!");
-        return;
-    }
-
-    const index = favorites.indexOf(id);
-    if (index >= 0) {
-        favorites.splice(index, 1);
-    } else {
-        favorites.push(id);
-    }
-
-    localStorage.setItem("userFavorites", JSON.stringify(favorites));
-    renderGallery(document.getElementById("searchInput").value);
-}
-
-function showFavorites() {
-    const titles = pinterestPins
-        .filter(pin => favorites.includes(pin.id))
-        .map(pin => pin.title);
-
-    alert(titles.length
-        ? "علاقه‌مندی‌های شما:\n" + titles.join("\n")
-        : "هنوز عکسی را به علاقه‌مندی‌ها اضافه نکرده‌ای!");
-}
-
-function handleSignup() {
-    const user = document.getElementById("regUser").value.trim();
-    const email = document.getElementById("regEmail").value.trim();
-    const pass = document.getElementById("regPass").value;
-
-    if (!user || !email || !pass) {
-        alert("لطفاً همه‌ی فیلدها را پر کنید.");
-        return;
-    }
-
-    if (localStorage.getItem(user)) {
-        alert("این نام کاربری قبلاً ثبت شده است.");
-        return;
-    }
-
-    localStorage.setItem(user, JSON.stringify({ email, pass }));
-    alert("ثبت‌نام انجام شد. حالا وارد شوید.");
-    closeModal();
-}
-
-function handleLogin() {
-    const user = document.getElementById("loginUser").value.trim();
-    const pass = document.getElementById("loginPass").value;
-    const savedData = localStorage.getItem(user);
-
-    if (!savedData) {
-        alert("نام کاربری یا رمز عبور اشتباه است!");
-        return;
-    }
-
-    try {
-        if (JSON.parse(savedData).pass !== pass) {
-            alert("نام کاربری یا رمز عبور اشتباه است!");
-            return;
+        // تولید ۱۲ کارت عکس بر اساس جستجوی کاربر
+        for (let i = 1; i <= 12; i++) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            // استفاده از lock برای جلوگیری از تکراری بودن عکس‌ها در هر بار جستجو
+            const imageUrl = `https://loremflickr.com/600/600/${searchTerm}?lock=${i}`;
+            
+            card.innerHTML = `
+                <div class="card-img-container">
+                    <img src="${imageUrl}" alt="${searchTerm}" loading="lazy">
+                </div>
+                <div class="card-info">
+                    <h3>${searchTerm} ${i}</h3>
+                </div>
+            `;
+            
+            // باز کردن لایت‌باکس هنگام کلیک
+            card.onclick = () => openLightbox(imageUrl, searchTerm);
+            gallery.appendChild(card);
         }
-    } catch {
-        alert("اطلاعات حساب قابل خواندن نیست.");
-        return;
+    }, 1000);
+}
+
+// ۳. مدیریت رویداد جستجو (با اینتر)
+searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        searchOnlineImages(e.target.value);
     }
-
-    currentUser = user;
-    localStorage.setItem("loggedInUser", user);
-    updateUI();
-    closeModal();
-}
-
-function handleLogout() {
-    currentUser = null;
-    localStorage.removeItem("loggedInUser");
-    updateUI();
-}
-
-function openLogin() {
-    document.getElementById("loginModal").style.display = "flex";
-}
-
-function openSignup() {
-    document.getElementById("signupModal").style.display = "flex";
-}
-
-function closeModal() {
-    document.getElementById("loginModal").style.display = "none";
-    document.getElementById("signupModal").style.display = "none";
-}
-
-window.addEventListener("click", event => {
-    if (event.target.classList.contains("modal")) closeModal();
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-    if (window.AOS) AOS.init({ duration: 1000 });
-    updateUI();
+// ۴. کنترل موسیقی و افکت RGB
+musicBtn.addEventListener('click', () => {
+    if (bgMusic.paused) {
+        // شروع پخش
+        bgMusic.play().catch(err => {
+            console.error("خطا در پخش موسیقی: ", err);
+            alert("برای پخش موسیقی ابتدا باید یک بار در صفحه کلیک کنید.");
+        });
+        playIcon.textContent = '⏸';
+        // اضافه کردن کلاس RGB که در CSS تعریف کردیم
+        musicBtn.classList.add('music-playing-rgb');
+    } else {
+        // توقف پخش
+        bgMusic.pause();
+        playIcon.textContent = '▶';
+        // حذف کلاس RGB
+        musicBtn.classList.remove('music-playing-rgb');
+    }
 });
+
+// ۵. سیستم Lightbox (نمایش بزرگ عکس)
+function openLightbox(url, title) {
+    lightboxImg.src = url;
+    lightboxTitle.textContent = title;
+    lightbox.classList.add('active');
+}
+
+// بستن لایت‌باکس
+closeLightbox.onclick = () => lightbox.classList.remove('active');
+lightbox.onclick = (e) => {
+    if (e.target === lightbox) {
+        lightbox.classList.remove('active');
+    }
+};
+
+// ۶. اجرای اولیه سایت (نمایش عکس‌های پیش‌فرض)
+window.onload = () => {
+    searchOnlineImages('art');
+};
