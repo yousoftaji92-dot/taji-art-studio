@@ -10,38 +10,52 @@
 
     <header>
         <h1>TAJI ART STUDIO</h1>
-        <p>گالری تصاویر اختصاصی</p>
-        
-        <div class="search-container">
-            <input type="text" id="searchInput" class="search-input" placeholder="جستجوی عکس...">
-        </div>
+        <p>مرکز هنر و موسیقی دیجیتال</p>
 
-        <!-- بخش فرم‌ها که از دست رفته بود -->
+        <!-- بخش فرم‌ها: ثبت نام و ورود -->
         <div class="auth-forms">
-            <div id="loginForm" class="form-box">
+            <!-- فرم ورود -->
+            <div class="form-box">
                 <h3>ورود</h3>
                 <input type="text" placeholder="نام کاربری">
                 <input type="password" placeholder="رمز عبور">
                 <button class="btn-neon">ورود</button>
             </div>
+
+            <!-- فرم ثبت نام -->
+            <div class="form-box">
+                <h3>ثبت نام</h3>
+                <input type="text" placeholder="نام کاربری جدید">
+                <input type="email" placeholder="ایمیل">
+                <input type="password" placeholder="رمز عبور">
+                <button class="btn-neon">ساخت حساب</button>
+            </div>
+        </div>
+
+        <!-- بخش جستجو -->
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="جستجوی عکس (مثلاً: nature, car, technology)...">
         </div>
     </header>
 
-    <main id="gallery"></main>
+    <main id="gallery">
+        <!-- عکس‌ها اینجا توسط جاوااسکریپت اضافه می‌شوند -->
+    </main>
 
+    <!-- لایت‌باکس برای نمایش بزرگ عکس -->
     <div id="lightbox">
         <span id="close-lightbox">&times;</span>
-        <img id="lightbox-img" src="">
-        <div id="lightbox-title"></div>
+        <img id="lightbox-img" src="" alt="">
+        <p id="lightbox-title"></p>
     </div>
 
-    <!-- دکمه موزیک با کلاس جدید برای RGB -->
-    <div class="music-control" id="musicBtn">
+    <!-- دکمه موزیک -->
+    <div id="musicBtn" class="music-control">
         <span class="play-btn" id="playIcon">▶</span>
     </div>
-    <audio id="bgMusic" loop>
-        <source src="music.mp3" type="audio/mpeg">
-    </audio>
+
+    <!-- فایل صوتی (مطمئن شو نام فایل با موزیک تو یکی باشد) -->
+    <audio id="myAudio" src="music.mp3"></audio>
 
     <script src="script.js"></script>
 </body>

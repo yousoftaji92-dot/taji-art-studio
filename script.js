@@ -1,101 +1,98 @@
-/**
- * TAJI ART STUDIO - Script Core
- * Includes: Online Search, Music Controller (RGB), and Lightbox
- */
-
-// ۱. انتخاب عناصر DOM
-const gallery = document.getElementById('gallery');
+// --- تنظیمات المان‌ها ---
 const searchInput = document.getElementById('searchInput');
+const gallery = document.getElementById('gallery');
 const musicBtn = document.getElementById('musicBtn');
-const bgMusic = document.getElementById('bgMusic');
 const playIcon = document.getElementById('playIcon');
+const audio = document.getElementById('myAudio');
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxTitle = document.getElementById('lightbox-title');
 const closeLightbox = document.getElementById('close-lightbox');
 
-// ۲. تابع جستجوی آنلاین (از Unsplash/LoremFlickr)
-function searchOnlineImages(query) {
-    // نمایش حالت لودینگ
-    gallery.innerHTML = `
-        <div class="loading-container">
-            <div class="spinner"></div>
-            <p>در حال جستجو برای "${query}"...</p>
-        </div>
-    `;
+// --- ۱. بخش موزیک و افکت RGB ---
+let isPlaying = false;
 
-    // ایجاد تاخیر برای نمایش بهتر انیمیشن لودینگ
-    setTimeout(() => {
-        gallery.innerHTML = '';
-        const searchTerm = query.trim() === '' ? 'art' : query.trim();
+musicBtn.addEventListener('click', () => {
+    if (isPlaying) {
+        audio.pause();
+        playIcon.textContent = '▶';
+        musicBtn.classList.remove('music-playing-rgb'); // حذف افکت نئون
+    } else {
+        audio.play().catch(err => console.log("خطا در پخش موزیک: مطمئن شو فایل music.mp3 وجود دارد."));
+        playIcon.textContent = '⏸';
+        musicBtn.classList.add('music-playing-rgb'); // فعال کردن افکت نئون
+    }
+    isPlaying = !isPlaying;
+});
 
-        // تولید ۱۲ کارت عکس بر اساس جستجوی کاربر
+// اگر موزیک خودش تموم شد
+audio.addEventListener('ended', () => {
+    isPlaying = false;
+    playIcon.textContent = '▶';
+    musicBtn.classList.remove('music-playing-rgb');
+});
+
+
+// --- ۲. بخش جستجوی آنلاین عکس ---
+async function searchImages(query) {
+    gallery.innerHTML = '<div class="loading-container"><div class="spinner"></div>در حال جستجو...</div>';
+    
+    try {
+        gallery.innerHTML = ''; // پاک کردن لودینگ
         for (let i = 1; i <= 12; i++) {
             const card = document.createElement('div');
             card.className = 'card';
             
-            // استفاده از lock برای جلوگیری از تکراری بودن عکس‌ها در هر بار جستجو
-            const imageUrl = `https://loremflickr.com/600/600/${searchTerm}?lock=${i}`;
+            // استفاده از loremflickr برای دریافت عکس‌های تصادفی بر اساس کلمه جستجو شده
+            // اضافه کردن lock برای اینکه هر بار عکس متفاوت بیاید
+            const imageUrl = `https://loremflickr.com/${400}/300/${query}?lock=${i}`;
             
             card.innerHTML = `
                 <div class="card-img-container">
-                    <img src="${imageUrl}" alt="${searchTerm}" loading="lazy">
+                    <img src="${imageUrl}" alt="${query}" loading="lazy">
                 </div>
                 <div class="card-info">
-                    <h3>${searchTerm} ${i}</h3>
+                    <h3>${query} #${i}</h3>
                 </div>
             `;
+
+            // قابلیت کلیک روی عکس برای لایت‌باکس
+            card.addEventListener('click', () => openLightbox(imageUrl, `${query} #${i}`));
             
-            // باز کردن لایت‌باکس هنگام کلیک
-            card.onclick = () => openLightbox(imageUrl, searchTerm);
             gallery.appendChild(card);
         }
-    }, 1000);
+    } catch (error) {
+        gallery.innerHTML = '<p>خطا در بارگذاری تصاویر.</p>';
+        console.error(error);
+    }
 }
 
-// ۳. مدیریت رویداد جستجو (با اینتر)
+// جستجو با زدن دکمه Enter
 searchInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
-        searchOnlineImages(e.target.value);
+        const query = searchInput.value.trim();
+        if (query) searchImages(query);
     }
 });
 
-// ۴. کنترل موسیقی و افکت RGB
-musicBtn.addEventListener('click', () => {
-    if (bgMusic.paused) {
-        // شروع پخش
-        bgMusic.play().catch(err => {
-            console.error("خطا در پخش موسیقی: ", err);
-            alert("برای پخش موسیقی ابتدا باید یک بار در صفحه کلیک کنید.");
-        });
-        playIcon.textContent = '⏸';
-        // اضافه کردن کلاس RGB که در CSS تعریف کردیم
-        musicBtn.classList.add('music-playing-rgb');
-    } else {
-        // توقف پخش
-        bgMusic.pause();
-        playIcon.textContent = '▶';
-        // حذف کلاس RGB
-        musicBtn.classList.remove('music-playing-rgb');
-    }
-});
-
-// ۵. سیستم Lightbox (نمایش بزرگ عکس)
+// --- ۳. بخش لایت‌باکس ---
 function openLightbox(url, title) {
     lightboxImg.src = url;
     lightboxTitle.textContent = title;
     lightbox.classList.add('active');
 }
 
-// بستن لایت‌باکس
-closeLightbox.onclick = () => lightbox.classList.remove('active');
-lightbox.onclick = (e) => {
+closeLightbox.addEventListener('click', () => {
+    lightbox.classList.remove('active');
+    lightboxImg.src = '';
+});
+
+// بستن لایت‌باکس با کلیک روی فضای خالی
+lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) {
         lightbox.classList.remove('active');
     }
-};
+});
 
-// ۶. اجرای اولیه سایت (نمایش عکس‌های پیش‌فرض)
-window.onload = () => {
-    searchOnlineImages('art');
-};
+// بارگذاری اولیه (مثلاً عکس‌های پیش‌فرض)
+searchImages('abstract');
