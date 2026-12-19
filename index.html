@@ -3,59 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TAJI ART STUDIO</title>
+    <title>Pen Land | دنیای رنگ و نوشتار</title>
     <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <header>
-        <h1>TAJI ART STUDIO</h1>
-        <p>مرکز هنر و موسیقی دیجیتال</p>
-
-        <!-- بخش فرم‌ها: ثبت نام و ورود -->
-        <div class="auth-forms">
-            <!-- فرم ورود -->
-            <div class="form-box">
-                <h3>ورود</h3>
-                <input type="text" placeholder="نام کاربری">
-                <input type="password" placeholder="رمز عبور">
-                <button class="btn-neon">ورود</button>
+    <!-- هدر سایت -->
+    <header id="home">
+        <div class="container header-container">
+            <div class="logo-container">
+                <div class="logo-rgb">Pen <span>Land</span></div>
             </div>
-
-            <!-- فرم ثبت نام -->
-            <div class="form-box">
-                <h3>ثبت نام</h3>
-                <input type="text" placeholder="نام کاربری جدید">
-                <input type="email" placeholder="ایمیل">
-                <input type="password" placeholder="رمز عبور">
-                <button class="btn-neon">ساخت حساب</button>
+            <nav>
+                <ul>
+                    <li><a href="#home">خانه</a></li>
+                    <li><a href="#products">محصولات</a></li>
+                    <li><a href="#about">درباره ما</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <div class="user-area" id="userArea">
+                    <button class="btn-auth" id="openLoginBtn">ورود / ثبت‌نام</button>
+                </div>
+                <div class="cart-icon" id="cartBtn" title="سبد خرید">
+                    🛒 <span id="cartCount">0</span>
+                </div>
             </div>
-        </div>
-
-        <!-- بخش جستجو -->
-        <div class="search-container">
-            <input type="text" id="searchInput" class="search-input" placeholder="جستجوی عکس (مثلاً: nature, car, technology)...">
         </div>
     </header>
 
-    <main id="gallery">
-        <!-- عکس‌ها اینجا توسط جاوااسکریپت اضافه می‌شوند -->
+    <!-- بخش بنر اصلی -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>به پن لند خوش آمدید؛ جایی برای ایده‌های رنگی</h1>
+            <p>خاص‌ترین و باکیفیت‌ترین لوازم‌التحریر برای مدرسه، دانشگاه و طراحی</p>
+            <a href="#products" class="btn-main">مشاهده محصولات جذاب</a>
+        </div>
+    </section>
+
+    <!-- بخش جستجو -->
+    <section class="search-section">
+        <div class="container">
+            <input type="text" id="searchInput" placeholder="جستجوی خودکار، دفتر، ماژیک...">
+        </div>
+    </section>
+
+    <!-- بخش محصولات -->
+    <main class="container" id="products">
+        <h2 class="section-title">محصولات ویژه پن لند</h2>
+        <div class="product-grid" id="productGrid"></div>
     </main>
 
-    <!-- لایت‌باکس برای نمایش بزرگ عکس -->
-    <div id="lightbox">
-        <span id="close-lightbox">&times;</span>
-        <img id="lightbox-img" src="" alt="">
-        <p id="lightbox-title"></p>
+    <!-- بخش درباره ما -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2>درباره پن لند</h2>
+            <p>ما در پن لند عاشق نوشت‌افزار و ابزارهای خلاقیت هستیم. هدف ما فراهم کردن بهترین و باکیفیت‌ترین محصولات برای دانش‌آموزان، هنرمندان و کسانی است که به نوشتن عشق می‌ورزند.</p>
+        </div>
+    </section>
+
+    <!-- سبد خرید (Modal) -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close cart-close">&times;</span>
+            <h2>سبد خرید شما</h2>
+            <div id="cartItems">
+                <p>سبد خرید شما خالی است.</p>
+            </div>
+            <hr>
+            <div class="cart-total">
+                <span>جمع کل: </span>
+                <span id="totalPrice">0</span> تومان
+            </div>
+            <button class="btn-checkout" id="checkoutBtn">تکمیل خرید و ثبت سفارش</button>
+        </div>
     </div>
 
-    <!-- دکمه موزیک -->
-    <div id="musicBtn" class="music-control">
-        <span class="play-btn" id="playIcon">▶</span>
+    <!-- مودال ورود / ثبت‌نام -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close auth-close">&times;</span>
+            <div id="loginFormContainer">
+                <h2>ورود به حساب کاربری</h2>
+                <input type="email" id="loginEmail" placeholder="ایمیل" class="auth-input">
+                <input type="password" id="loginPassword" placeholder="رمز عبور" class="auth-input">
+                <button class="btn-auth-submit" id="submitLogin">ورود</button>
+                <p class="auth-switch">حساب نداری؟ <span id="switchToRegister">ثبت‌نام کن</span></p>
+            </div>
+
+            <div id="registerFormContainer" style="display: none;">
+                <h2>ساخت حساب جدید</h2>
+                <input type="text" id="regName" placeholder="نام و نام خانوادگی" class="auth-input">
+                <input type="email" id="regEmail" placeholder="ایمیل" class="auth-input">
+                <input type="password" id="regPassword" placeholder="رمز عبور" class="auth-input">
+                <button class="btn-auth-submit" id="submitRegister">ثبت‌نام</button>
+                <p class="auth-switch">قبلاً ثبت‌نام کردی؟ <span id="switchToLogin">وارد شو</span></p>
+            </div>
+        </div>
     </div>
 
-    <!-- فایل صوتی (مطمئن شو نام فایل با موزیک تو یکی باشد) -->
-    <audio id="myAudio" src="music.mp3"></audio>
+    <footer>
+        <p>تمامی حقوق محفوظ است © 2026 | Pen Land</p>
+    </footer>
 
     <script src="script.js"></script>
 </body>

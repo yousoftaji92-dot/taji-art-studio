@@ -1,98 +1,187 @@
-// --- تنظیمات المان‌ها ---
+const products = [
+    { id: 1, name: "خودکار ژل فانتزی پاستلی", price: 18000, image: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=500" },
+    { id: 2, name: "دفتر یادداشت جلد سخت طرح‌دار", price: 55000, image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500" },
+    { id: 3, name: "ست مداد رنگی حرفه‌ای ۲۴ رنگ", price: 125000, image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=500" },
+    { id: 4, name: "ماژیک هایلایتر نئونی (بسته ۴ عددی)", price: 45000, image: "https://images.unsplash.com/photo-15656891572ef-0ce6676151c0?w=500" },
+    { id: 5, name: "اتود (مداد نوکی) فلزی مهندسی", price: 85000, image: "https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=500" },
+    { id: 6, name: "کیف لوازم‌التحریر پارچه‌ای شیک", price: 95000, image: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=500" }
+];
+
+let cart = [];
+let currentUser = JSON.parse(localStorage.getItem('penland_logged_in')) || null;
+
+// المان‌ها
+const productGrid = document.getElementById('productGrid');
+const cartBtn = document.getElementById('cartBtn');
+const cartModal = document.getElementById('cartModal');
+const authModal = document.getElementById('authModal');
+const openLoginBtn = document.getElementById('openLoginBtn');
+const userArea = document.getElementById('userArea');
+const cartItemsContainer = document.getElementById('cartItems');
+const totalPriceEl = document.getElementById('totalPrice');
+const cartCountEl = document.getElementById('cartCount');
 const searchInput = document.getElementById('searchInput');
-const gallery = document.getElementById('gallery');
-const musicBtn = document.getElementById('musicBtn');
-const playIcon = document.getElementById('playIcon');
-const audio = document.getElementById('myAudio');
-const lightbox = document.getElementById('lightbox');
-const lightboxImg = document.getElementById('lightbox-img');
-const lightboxTitle = document.getElementById('lightbox-title');
-const closeLightbox = document.getElementById('close-lightbox');
 
-// --- ۱. بخش موزیک و افکت RGB ---
-let isPlaying = false;
+// نمایش محصولات
+function displayProducts(items) {
+    productGrid.innerHTML = '';
+    items.forEach(product => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+            <div class="product-img-container">
+                <img src="${product.image}" alt="${product.name}" loading="lazy">
+            </div>
+            <div class="product-info">
+                <div>
+                    <h3>${product.name}</h3>
+                    <div class="product-price">${product.price.toLocaleString()} تومان</div>
+                </div>
+                <button class="btn-add" onclick="addToCart(${product.id})">افزودن به سبد خرید</button>
+            </div>
+        `;
+        productGrid.appendChild(card);
+    });
+}
 
-musicBtn.addEventListener('click', () => {
-    if (isPlaying) {
-        audio.pause();
-        playIcon.textContent = '▶';
-        musicBtn.classList.remove('music-playing-rgb'); // حذف افکت نئون
+// مدیریت سبد خرید
+window.addToCart = (id) => {
+    const product = products.find(p => p.id === id);
+    cart.push(product);
+    updateCart();
+};
+
+function updateCart() {
+    cartCountEl.textContent = cart.length;
+    if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p style="color: #6b7280; text-align: center;">سبد خرید شما خالی است.</p>';
+        totalPriceEl.textContent = '0';
+        return;
+    }
+
+    cartItemsContainer.innerHTML = '';
+    let total = 0;
+    cart.forEach(item => {
+        total += item.price;
+        const itemDiv = document.createElement('div');
+        itemDiv.style.cssText = "display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #f3f4f6; padding-bottom: 8px;";
+        itemDiv.innerHTML = `<span>${item.name}</span><span style="font-weight: 600;">${item.price.toLocaleString()} تومان</span>`;
+        cartItemsContainer.appendChild(itemDiv);
+    });
+    totalPriceEl.textContent = total.toLocaleString();
+}
+
+// ثبت سفارش
+document.getElementById('checkoutBtn').onclick = () => {
+    if (!currentUser) {
+        alert("لطفاً ابتدا وارد حساب کاربری خود شوید!");
+        cartModal.style.display = "none";
+        authModal.style.display = "block";
+        return;
+    }
+    if (cart.length === 0) {
+        alert("سبد خرید شما خالی است!");
+        return;
+    }
+
+    // ذخیره سفارش در حافظه مرورگر برای کاربر فعلی
+    let orders = JSON.parse(localStorage.getItem('penland_orders')) || [];
+    const newOrder = {
+        user: currentUser.email,
+        items: cart,
+        total: totalPriceEl.textContent,
+        date: new Date().toLocaleDateString('fa-IR')
+    };
+    orders.push(newOrder);
+    localStorage.setItem('penland_orders', JSON.stringify(orders));
+
+    alert(`سفارش شما با موفقیت ثبت شد و در سیستم ذخیره گردید، ${currentUser.name}! 🎉`);
+    cart = [];
+    updateCart();
+    cartModal.style.display = "none";
+};
+
+// مدیریت باز و بسته شدن مودال‌ها
+cartBtn.onclick = () => cartModal.style.display = "block";
+openLoginBtn.onclick = () => authModal.style.display = "block";
+
+document.querySelectorAll('.close').forEach(btn => {
+    btn.onclick = () => {
+        cartModal.style.display = "none";
+        authModal.style.display = "none";
+    };
+});
+
+// سیستم ورود و ثبت‌نام
+const loginFormContainer = document.getElementById('loginFormContainer');
+const registerFormContainer = document.getElementById('registerFormContainer');
+
+document.getElementById('switchToRegister').onclick = () => {
+    loginFormContainer.style.display = 'none';
+    registerFormContainer.style.display = 'block';
+};
+document.getElementById('switchToLogin').onclick = () => {
+    registerFormContainer.style.display = 'none';
+    loginFormContainer.style.display = 'block';
+};
+
+// ثبت‌نام کاربر جدید
+document.getElementById('submitRegister').onclick = () => {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value.trim();
+
+    if (!name || !email || !password) {
+        alert("لطفاً همه فیلدها را پر کنید!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('penland_users')) || [];
+    if (users.find(u => u.email === email)) {
+        alert("این ایمیل قبلاً ثبت‌نام کرده است!");
+        return;
+    }
+
+    users.push({ name, email, password });
+    localStorage.setItem('penland_users', JSON.stringify(users));
+    alert("ثبت‌نام با موفقیت انجام شد! حالا وارد شوید.");
+    registerFormContainer.style.display = 'none';
+    loginFormContainer.style.display = 'block';
+};
+
+// ورود کاربر
+document.getElementById('submitLogin').onclick = () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    let users = JSON.parse(localStorage.getItem('penland_users')) || [];
+    const user = users.find(u => u.email === email && u.password === password);
+
+    if (user) {
+        currentUser = user;
+        localStorage.setItem('penland_logged_in', JSON.stringify(user));
+        alert(`خوش آمدید، ${user.name}!`);
+        authModal.style.display = "none";
+        checkLoginState();
     } else {
-        audio.play().catch(err => console.log("خطا در پخش موزیک: مطمئن شو فایل music.mp3 وجود دارد."));
-        playIcon.textContent = '⏸';
-        musicBtn.classList.add('music-playing-rgb'); // فعال کردن افکت نئون
+        alert("ایمیل یا رمز عبور اشتباه است!");
     }
-    isPlaying = !isPlaying;
-});
+};
 
-// اگر موزیک خودش تموم شد
-audio.addEventListener('ended', () => {
-    isPlaying = false;
-    playIcon.textContent = '▶';
-    musicBtn.classList.remove('music-playing-rgb');
-});
-
-
-// --- ۲. بخش جستجوی آنلاین عکس ---
-async function searchImages(query) {
-    gallery.innerHTML = '<div class="loading-container"><div class="spinner"></div>در حال جستجو...</div>';
-    
-    try {
-        gallery.innerHTML = ''; // پاک کردن لودینگ
-        for (let i = 1; i <= 12; i++) {
-            const card = document.createElement('div');
-            card.className = 'card';
-            
-            // استفاده از loremflickr برای دریافت عکس‌های تصادفی بر اساس کلمه جستجو شده
-            // اضافه کردن lock برای اینکه هر بار عکس متفاوت بیاید
-            const imageUrl = `https://loremflickr.com/${400}/300/${query}?lock=${i}`;
-            
-            card.innerHTML = `
-                <div class="card-img-container">
-                    <img src="${imageUrl}" alt="${query}" loading="lazy">
-                </div>
-                <div class="card-info">
-                    <h3>${query} #${i}</h3>
-                </div>
-            `;
-
-            // قابلیت کلیک روی عکس برای لایت‌باکس
-            card.addEventListener('click', () => openLightbox(imageUrl, `${query} #${i}`));
-            
-            gallery.appendChild(card);
-        }
-    } catch (error) {
-        gallery.innerHTML = '<p>خطا در بارگذاری تصاویر.</p>';
-        console.error(error);
+// بررسی وضعیت ورود برای نمایش نام کاربر در هدر
+function checkLoginState() {
+    if (currentUser) {
+        userArea.innerHTML = `<span class="user-welcome">سلام، ${currentUser.name} 👋</span>`;
     }
 }
 
-// جستجو با زدن دکمه Enter
-searchInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        const query = searchInput.value.trim();
-        if (query) searchImages(query);
-    }
+// جستجو
+searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase().trim();
+    const filtered = products.filter(p => p.name.toLowerCase().includes(term));
+    displayProducts(filtered);
 });
 
-// --- ۳. بخش لایت‌باکس ---
-function openLightbox(url, title) {
-    lightboxImg.src = url;
-    lightboxTitle.textContent = title;
-    lightbox.classList.add('active');
-}
-
-closeLightbox.addEventListener('click', () => {
-    lightbox.classList.remove('active');
-    lightboxImg.src = '';
-});
-
-// بستن لایت‌باکس با کلیک روی فضای خالی
-lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) {
-        lightbox.classList.remove('active');
-    }
-});
-
-// بارگذاری اولیه (مثلاً عکس‌های پیش‌فرض)
-searchImages('abstract');
+// اجرای اولیه
+displayProducts(products);
+checkLoginState();
